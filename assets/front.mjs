@@ -11,11 +11,13 @@
   const dependenciesPromise = Promise.all([
     import('./vendor/pdfjs/build/pdf.min.mjs'),
     import('./vendor/flipbook-core.js'),
-  ]).then(([pdfjs, flipbook]) => {
+  ]).then(([pdfjs, flipbookMod]) => {
     if (!pdfjs.getDocument || !pdfjs.GlobalWorkerOptions) {
       throw new Error('The local PDF.js build is missing or invalid.');
     }
-    if (typeof flipbook.PageFlip !== 'function') {
+    // Support both named exports (ESM) and default export (CJS-bundled).
+    const flipbook = flipbookMod?.PageFlip ? flipbookMod : (flipbookMod?.default || flipbookMod);
+    if (typeof flipbook?.PageFlip !== 'function') {
       throw new Error('The local page-flip engine is missing or invalid.');
     }
     return { pdfjs, pdfjsBase: PDFJS_BASE, PageFlip: flipbook.PageFlip };
@@ -281,7 +283,7 @@
 
     if (session.loadingTask) {
       try {
-        Promise.resolve(session.loadingTask.destroy()).catch(() => {});
+        Promise.resolve(session.loadingTask.destroy()).catch(() => { });
       } catch (error) { /* loading task already settled */ }
       session.loadingTask = null;
     }
@@ -291,7 +293,7 @@
       session.pdf = null;
       Promise.allSettled(pendingRenders)
         .then(() => pdf.destroy())
-        .catch(() => {});
+        .catch(() => { });
     }
 
     session.book.replaceChildren();
