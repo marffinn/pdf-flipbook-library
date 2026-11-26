@@ -11,6 +11,9 @@ jQuery(function($){
         frame.open();
     }
     $('#pfl-upload,#pfl-empty-upload').on('click',openPicker);
+    $('#pfl-viewport-size').on('input change',function(){
+        $(this).closest('.pfl-range-row').find('output').text($(this).val() + '%');
+    });
     $('#pfl-search').on('input',function(){
         var q=$(this).val().toLowerCase().trim(), visible=0;
         $('#pfl-grid .pfl-book-card').each(function(){
@@ -25,5 +28,5 @@ jQuery(function($){
         if(navigator.clipboard && window.isSecureContext){navigator.clipboard.writeText(value).then(success).catch(function(){fallback(value,success);});}
         else fallback(value,success);
     });
-    function fallback(value,done){var input=$('<textarea>').val(value).appendTo('body').select();try{document.execCommand('copy');done();}catch(e){}input.remove();}
+    function fallback(value,done){var input=$('<textarea>').val(value).appendTo('body').select();try{if(document.execCommand('copy'))done();}catch(e){}input.remove();}
 });

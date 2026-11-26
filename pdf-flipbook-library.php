@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PDF Flipbook Library
  * Description: A beautiful PDF library with per-document shortcodes, download buttons, and an interactive page-flip reader.
- * Version: 1.1.5
+ * Version: 1.3.0
  * Author: OpenAI
  * License: GPL-2.0-or-later
  * Text Domain: pdf-flipbook-library
@@ -10,7 +10,8 @@
 if (!defined('ABSPATH')) exit;
 
 final class PFL_PDF_Flipbook_Library {
-    const VERSION = '1.1.5';
+    const VERSION = '1.3.0';
+    private $front_reader_assets_enqueued = false;
     public function __construct() {
         add_action('admin_menu', [$this, 'admin_menu']);
         add_action('admin_init', [$this, 'register_settings']);
@@ -20,22 +21,26 @@ final class PFL_PDF_Flipbook_Library {
         add_action('admin_enqueue_scripts', [$this, 'admin_assets']);
         add_action('wp_enqueue_scripts', [$this, 'front_assets']);
         add_shortcode('pdf_flipbook', [$this, 'shortcode']);
+        add_shortcode('pdf_flipbook_library', [$this, 'library_shortcode']);
         add_filter('media_row_actions', [$this, 'media_row_action'], 10, 2);
+        add_filter('script_loader_tag', [$this, 'front_module_script_tag'], 10, 3);
     }
 
 
     private function defaults() {
-        return ['red'=>'#e32636','red_hover'=>'#c91f2d','text'=>'#1a1d23','muted'=>'#5c6570','border'=>'#e5e8ec','bg'=>'#f7f9fb','card'=>'#ffffff','soft'=>'#f0f3f6','animation'=>'smooth','duration'=>650,'shadow'=>'medium','reader_theme'=>'dark','cover_style'=>'book','show_description'=>1,'show_meta'=>1,'download_button'=>1,'language'=>'pl'];
+        return ['red'=>'#e32636','red_hover'=>'#c91f2d','text'=>'#1a1d23','muted'=>'#5c6570','border'=>'#e5e8ec','bg'=>'#f7f9fb','card'=>'#ffffff','soft'=>'#f0f3f6','animation'=>'smooth','duration'=>650,'shadow'=>'medium','reader_theme'=>'dark','cover_style'=>'book','show_description'=>1,'show_meta'=>1,'download_button'=>1,'language'=>'pl','viewport_size'=>94];
     }
     private function settings() { return wp_parse_args(get_option('pfl_settings', []), $this->defaults()); }
     public function register_settings() {
         register_setting('pfl_settings_group', 'pfl_settings', ['type'=>'array','sanitize_callback'=>[$this,'sanitize_settings'],'default'=>$this->defaults()]);
     }
     public function sanitize_settings($input) {
+        $input = is_array($input) ? $input : [];
         $d=$this->defaults(); $o=[];
         foreach (['red','red_hover','text','muted','border','bg','card','soft'] as $k) { $v=isset($input[$k])?sanitize_hex_color($input[$k]):false; $o[$k]=$v?:$d[$k]; }
         $o['animation']=in_array(($input['animation']??''),['snappy','smooth','dramatic'],true)?$input['animation']:$d['animation'];
         $o['duration']=min(1600,max(200,absint($input['duration']??$d['duration'])));
+        $o['viewport_size']=min(100,max(50,absint($input['viewport_size']??$d['viewport_size'])));
         $o['shadow']=in_array(($input['shadow']??''),['none','soft','medium','bold'],true)?$input['shadow']:$d['shadow'];
         $o['reader_theme']=in_array(($input['reader_theme']??''),['dark','light','brand'],true)?$input['reader_theme']:$d['reader_theme'];
         $o['cover_style']=in_array(($input['cover_style']??''),['book','flat','minimal'],true)?$input['cover_style']:$d['cover_style'];
@@ -67,7 +72,7 @@ final class PFL_PDF_Flipbook_Library {
         if (!in_array($hook,['post.php','post-new.php'],true)) return;
         $screen=get_current_screen(); if (!$screen || $screen->id!=='attachment') return;
         wp_enqueue_media();
-        wp_add_inline_script('jquery', "jQuery(function($){var frame;$('#pfl-select-cover').on('click',function(e){e.preventDefault();if(frame){frame.open();return;}frame=wp.media({title:'Choose book thumbnail',button:{text:'Use this image'},library:{type:'image'},multiple:false});frame.on('select',function(){var a=frame.state().get('selection').first().toJSON();$('#pfl_cover_id').val(a.id);$('.pfl-cover-meta-preview').html('<img src=\"'+a.url+'\" style=\"display:block;width:100%;height:auto;border-radius:8px\" alt=\"\">');});frame.open();});$('#pfl-remove-cover').on('click',function(e){e.preventDefault();$('#pfl_cover_id').val('0');$('.pfl-cover-meta-preview').html('<div style=\"padding:30px 10px;background:#f0f3f6;text-align:center;border-radius:8px;color:#5c6570\">No custom thumbnail selected</div>');});});");
+        wp_add_inline_script('jquery', "jQuery(function($){var frame;$('#pfl-select-cover').on('click',function(e){e.preventDefault();if(frame){frame.open();return;}frame=wp.media({title:'Choose book thumbnail',button:{text:'Use this image'},library:{type:'image'},multiple:false});frame.on('select',function(){var a=frame.state().get('selection').first().toJSON();$('#pfl_cover_id').val(a.id);var img=$('<img>',{src:a.url,alt:''}).css({display:'block',width:'100%',height:'auto',borderRadius:'8px'});$('.pfl-cover-meta-preview').empty().append(img);});frame.open();});$('#pfl-remove-cover').on('click',function(e){e.preventDefault();$('#pfl_cover_id').val('0');var empty=$('<div>').text('No custom thumbnail selected').css({padding:'30px 10px',background:'#f0f3f6',textAlign:'center',borderRadius:'8px',color:'#5c6570'});$('.pfl-cover-meta-preview').empty().append(empty);});});");
     }
     public function render_settings() {
         if (!current_user_can('manage_options')) return;
@@ -86,6 +91,7 @@ final class PFL_PDF_Flipbook_Library {
               <label class="pfl-setting-field"><span>Card shadow</span><select name="pfl_settings[shadow]"><option value="none" <?php selected($s['shadow'],'none'); ?>>None</option><option value="soft" <?php selected($s['shadow'],'soft'); ?>>Soft</option><option value="medium" <?php selected($s['shadow'],'medium'); ?>>Medium</option><option value="bold" <?php selected($s['shadow'],'bold'); ?>>Bold</option></select><small>Choose the depth of book cards.</small></label>
               <label class="pfl-setting-field"><span>Book cover style</span><select name="pfl_settings[cover_style]"><option value="book" <?php selected($s['cover_style'],'book'); ?>>Book-like cover</option><option value="flat" <?php selected($s['cover_style'],'flat'); ?>>Flat image</option><option value="minimal" <?php selected($s['cover_style'],'minimal'); ?>>Minimal</option></select><small>Presentation of the thumbnail.</small></label>
             </div></section>
+            <section class="pfl-settings-panel"><div class="pfl-settings-heading"><span class="dashicons dashicons-editor-expand"></span><div><h2>Reader size</h2><p>Set how much of the browser viewport the opened reader occupies.</p></div></div><div class="pfl-setting-grid"><label class="pfl-setting-field"><span>Viewport size</span><div class="pfl-range-row"><input type="range" min="50" max="100" step="1" name="pfl_settings[viewport_size]" value="<?php echo esc_attr($s['viewport_size']); ?>" id="pfl-viewport-size"><output for="pfl-viewport-size"><?php echo esc_html($s['viewport_size']); ?>%</output></div><small>Controls both the reader width and height. On small screens the reader remains responsive.</small></label></div></section>
             <section class="pfl-settings-panel"><div class="pfl-settings-heading"><span class="dashicons dashicons-translation"></span><div><h2>Frontend language</h2><p>Choose the language used for flipbook cards and reader controls.</p></div></div><div class="pfl-setting-grid"><label class="pfl-setting-field"><span>Display language</span><select name="pfl_settings[language]">
               <?php foreach (['pl'=>'Polski','en'=>'English','de'=>'Deutsch','fr'=>'Français','es'=>'Español','it'=>'Italiano','nl'=>'Nederlands','cs'=>'Čeština','sk'=>'Slovenčina','uk'=>'Українська','pt'=>'Português','ro'=>'Română'] as $code=>$label): ?><option value="<?php echo esc_attr($code); ?>" <?php selected($s['language'],$code); ?>><?php echo esc_html($label); ?></option><?php endforeach; ?>
             </select><small>Applies to interface labels only. PDF titles and descriptions remain as entered.</small></label></div></section>
@@ -126,24 +132,40 @@ final class PFL_PDF_Flipbook_Library {
         ]);
     }
 
+    private function enqueue_reader_assets() {
+        if ($this->front_reader_assets_enqueued) return;
+
+        // The reader is an ES module: PDF.js and the maintained page-flip engine
+        // are imported as pinned, versioned ESM packages by assets/front.mjs.
+        wp_enqueue_script(
+            'pfl-front',
+            plugin_dir_url(__FILE__) . 'assets/front.mjs',
+            [],
+            self::VERSION,
+            true
+        );
+        $this->front_reader_assets_enqueued = true;
+    }
+
+    /** Mark only the reader entry point as an ES module (WP 6.0 compatibility). */
+    public function front_module_script_tag($tag, $handle, $src) {
+        if ($handle !== 'pfl-front') return $tag;
+
+        return sprintf(
+            '<script type="module" src="%s" id="pfl-front-js"></script>' . "\n",
+            esc_url($src)
+        );
+    }
+
     public function front_assets() {
+        // Keep the small card stylesheet available for shortcode output from content,
+        // builders and widgets. The heavier reader scripts are only loaded when needed.
         wp_enqueue_style('pfl-front', plugin_dir_url(__FILE__) . 'assets/front.css', [], self::VERSION);
-        // Libraries are loaded only when a shortcode is present, to avoid loading them site-wide.
         global $post;
-        if ($post instanceof WP_Post && has_shortcode($post->post_content, 'pdf_flipbook')) {
-            wp_enqueue_script('pfl-pdfjs', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', [], '3.11.174', true);
-            wp_enqueue_script('pfl-pageflip', 'https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js', [], '2.0.7', true);
-            wp_enqueue_script('pfl-front', plugin_dir_url(__FILE__) . 'assets/front.js', ['pfl-pdfjs', 'pfl-pageflip'], self::VERSION, true);
-            wp_localize_script('pfl-front', 'PFLFront', [
-                'worker' => 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-                'strings' => [
-                    'loading' => __('Preparing your book…', 'pdf-flipbook-library'),
-                    'error' => __('Sorry, this PDF could not be opened. Please try downloading it instead.', 'pdf-flipbook-library'),
-                    'page' => __('Page', 'pdf-flipbook-library'),
-                    'of' => __('of', 'pdf-flipbook-library'),
-                ],
-            ]);
-        }
+        if (!$post instanceof WP_Post) return;
+        $has_flipbook = has_shortcode($post->post_content, 'pdf_flipbook')
+            || has_shortcode($post->post_content, 'pdf_flipbook_library');
+        if ($has_flipbook) $this->enqueue_reader_assets();
     }
 
     public function media_row_action($actions, $post) {
@@ -226,6 +248,15 @@ final class PFL_PDF_Flipbook_Library {
     }
 
 
+    /**
+     * Wrap individual PDF shortcodes in a responsive three-column library grid.
+     * Use an explicit list of child shortcodes so no other Media Library PDFs are exposed.
+     */
+    public function library_shortcode($atts, $content = null) {
+        if (!is_string($content) || trim($content) === '') return '';
+        return '<div class="pfl-public-grid">' . do_shortcode($content) . '</div>';
+    }
+
     private function frontend_text($key, $language) {
         $t = [
           'pl'=>['progress_download'=>'Pobieranie pliku PDF','progress_render'=>'Renderowanie stron','progress_finalize'=>'Finalizowanie czytnika','progress_unknown'=>'Pobieranie danych…','progress_start'=>'Łączenie z plikiem PDF…','edition'=>'WYDANIE CYFROWE','kicker'=>'CZYTAJ • ODKRYWAJ • POZNAWAJ','description'=>'Otwórz interaktywne wydanie i przeglądaj strony we własnym tempie.','pdf'=>'Dokument PDF','reader'=>'Czytnik interaktywny','read'=>'Czytaj książkę','download_pdf'=>'Pobierz PDF','digital_reader'=>'CZYTNIK CYFROWY','download'=>'Pobierz','close'=>'Zamknij czytnik','loading'=>'Przygotowywanie książki…','error'=>'Nie można otworzyć tego pliku PDF. Spróbuj pobrać go zamiast tego.','previous'=>'Poprzednia','next'=>'Następna'],
@@ -251,6 +282,7 @@ final class PFL_PDF_Flipbook_Library {
         if (!$id || get_post_type($id) !== 'attachment' || get_post_mime_type($id) !== 'application/pdf') return '';
         $url = wp_get_attachment_url($id);
         if (!$url) return '';
+        $this->enqueue_reader_assets();
         $title = $atts['title'] !== '' ? sanitize_text_field($atts['title']) : get_the_title($id);
         $description = sanitize_text_field($atts['description']);
         $cover_id = absint(get_post_meta($id, '_pfl_cover_id', true));
@@ -278,9 +310,9 @@ final class PFL_PDF_Flipbook_Library {
             </div>
         </section>
         <div class="pfl-reader-modal" data-pfl-modal="<?php echo esc_attr($uid); ?>" aria-hidden="true" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr($title); ?>">
-            <div class="pfl-reader-shell pfl-reader-theme-<?php echo esc_attr($settings['reader_theme']); ?>" data-pfl-duration="<?php echo esc_attr($settings['duration']); ?>" data-pfl-animation="<?php echo esc_attr($settings['animation']); ?>">
+            <div class="pfl-reader-shell pfl-reader-theme-<?php echo esc_attr($settings['reader_theme']); ?>" data-pfl-duration="<?php echo esc_attr($settings['duration']); ?>" data-pfl-animation="<?php echo esc_attr($settings['animation']); ?>" style="--pfl-reader-viewport-size:<?php echo esc_attr($settings['viewport_size']); ?>;">
                 <header class="pfl-reader-header"><div class="pfl-reader-brand"><span class="pfl-reader-mark">▤</span><div><strong><?php echo esc_html($title); ?></strong><small><?php echo esc_html($tr('digital_reader')); ?></small></div></div><div class="pfl-reader-header-actions"><a href="<?php echo esc_url($url); ?>" download class="pfl-reader-download">↓ <span><?php echo esc_html($tr('download')); ?></span></a><button type="button" class="pfl-reader-close" aria-label="<?php echo esc_attr($tr('close')); ?>">×</button></div></header>
-                <div class="pfl-reader-stage"><div class="pfl-reader-loading" role="status" aria-live="polite" data-label-download="<?php echo esc_attr($tr('progress_download')); ?>" data-label-render="<?php echo esc_attr($tr('progress_render')); ?>" data-label-finalize="<?php echo esc_attr($tr('progress_finalize')); ?>" data-label-unknown="<?php echo esc_attr($tr('progress_unknown')); ?>"><div class="pfl-loading-heading"><span class="pfl-loading-mark">PDF</span><div><strong class="pfl-loading-title"><?php echo esc_html($tr('loading')); ?></strong><small class="pfl-loading-detail"><?php echo esc_html($tr('progress_start')); ?></small></div><span class="pfl-loading-percent">0%</span></div><div class="pfl-progress-track"><span class="pfl-progress-fill" style="width:0%"></span></div><div class="pfl-loading-footer"><span class="pfl-loading-phase"><?php echo esc_html($tr('progress_download')); ?></span><span class="pfl-loading-count"></span></div></div><div class="pfl-reader-error" hidden><?php echo esc_html($tr('error')); ?></div><div class="pfl-flipbook" aria-live="polite"></div></div>
+                <div class="pfl-reader-stage"><div class="pfl-reader-loading" role="status" aria-live="polite" data-label-download="<?php echo esc_attr($tr('progress_download')); ?>" data-label-render="<?php echo esc_attr($tr('progress_render')); ?>" data-label-finalize="<?php echo esc_attr($tr('progress_finalize')); ?>" data-label-unknown="<?php echo esc_attr($tr('progress_unknown')); ?>"><div class="pfl-loading-heading"><span class="pfl-loading-mark">PDF</span><div><strong class="pfl-loading-title"><?php echo esc_html($tr('loading')); ?></strong><small class="pfl-loading-detail"><?php echo esc_html($tr('progress_start')); ?></small></div><span class="pfl-loading-percent">0%</span></div><div class="pfl-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="PDF loading progress"><span class="pfl-progress-fill" style="width:0%"></span></div><div class="pfl-loading-footer"><span class="pfl-loading-phase"><?php echo esc_html($tr('progress_download')); ?></span><span class="pfl-loading-count"></span></div></div><div class="pfl-reader-error" hidden><?php echo esc_html($tr('error')); ?></div><div class="pfl-flipbook" aria-live="polite"></div></div>
                 <footer class="pfl-reader-controls"><button type="button" class="pfl-nav-button pfl-prev" disabled aria-label="<?php echo esc_attr($tr('previous').' '.$tr('page')); ?>">← <span><?php echo esc_html($tr('previous')); ?></span></button><div class="pfl-page-status"><span class="pfl-current-page">1</span><span class="pfl-page-divider">/</span><span class="pfl-total-pages">—</span></div><button type="button" class="pfl-nav-button pfl-next" disabled aria-label="<?php echo esc_attr($tr('next').' '.$tr('page')); ?>"><span><?php echo esc_html($tr('next')); ?></span> →</button></footer>
             </div>
         </div>

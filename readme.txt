@@ -1,39 +1,33 @@
 === PDF Flipbook Library ===
 Contributors: openai
-Tags: pdf, flipbook, pdf viewer, media library, shortcode
+Tags: pdf, flipbook, pdf viewer, media library
 Requires at least: 6.0
 Tested up to: 6.8
-Requires PHP: 7.4
-Stable tag: 1.1.5
-License: GPLv2 or later
+Stable tag: 1.3.1
+License: GPL-2.0-or-later
 
-Turn PDF files in your WordPress Media Library into elegant flipbook cards with an interactive reader and download button.
+A PDF library with per-document shortcodes, download buttons, and an interactive page-flip reader.
 
-== Features ==
-* A dedicated, modern PDF Flipbooks admin screen.
-* Upload/select PDF files using the native WordPress Media Library.
-* A separate shortcode for every PDF attachment.
-* Custom cover thumbnail selected from the Media Library on the PDF attachment edit screen.
-* Brand palette controls, reader theme, animation speed/style, card shadows, cover style, and optional card elements.
-* Responsive card design with Read the book and Download PDF buttons.
-* Full-screen page-flip reader with navigation and keyboard controls.
-* Live PDF loading manager with real download progress (when the server reports file size) and page-rendering progress.
-* Search your PDF collection in the admin screen.
-* Add a shortcode from the Media Library attachment row actions.
+== Installation ==
+1. Upload the pdf-flipbook-library folder to /wp-content/plugins/.
+2. Activate the plugin in WordPress.
+3. Open PDF Flipbook in the WordPress admin to manage PDF documents and display settings.
 
-== Usage ==
-1. Upload PDFs at Media > Add New, or open PDF Flipbooks in the admin menu and click Add PDF books.
-2. Copy a book's shortcode, such as [pdf_flipbook id="123"].
-3. Paste it into a page, post, or Shortcode block.
-4. To set a custom cover, open the PDF in Media > Library, edit its attachment details, and use the Flipbook thumbnail panel to select an image.
-5. Optional: customize the card title and description: [pdf_flipbook id="123" title="My Book" description="A short introduction."]
+== Shortcodes ==
+[pdf_flipbook id="123"] displays one PDF attachment as a flipbook.
+[pdf_flipbook_library] displays the PDF library.
+
+Replace 123 with the attachment ID of a PDF in the Media Library.
+
+== Reader size ==
+Open PDF Flipbook > Display settings and adjust Reader size (50%–100%) to control the reader's maximum viewport width.
+
+== Local dependencies ==
+PDF.js and the page-flip engine are bundled under assets/vendor. The reader loads these files from this plugin; no runtime CDN dependency is intended.
+
+Third-party license information is included alongside the bundled libraries:
+- assets/vendor/pdfjs/LICENSE and subdirectory license files
+- assets/vendor/flipbook-license
 
 == Notes ==
-The front-end reader loads PDF.js and StPageFlip from public CDNs when a page containing the shortcode is viewed. The PDF itself remains hosted by your WordPress Media Library. Make sure your site permits these external scripts and that your PDF files are accessible to visitors. Large PDFs may take time to render because pages are prepared for the flip animation. The reader shows download progress when PDF.js can determine the total file size, then switches to page-by-page rendering progress. If the server does not report a total size, the download phase remains indeterminate rather than displaying a misleading percentage.
-
-== Privacy ==
-This plugin does not send PDF files or visitor data to the plugin author. PDF.js and StPageFlip scripts are loaded from third-party CDNs when the reader is used; those providers may receive ordinary browser request metadata.
-
-= 1.1.5 =
-* Fixed loading panel remaining visible after the PDF has rendered.
-* Enforced hidden-state visibility in the reader and synchronized the JavaScript visibility class.
+The plugin uses browser ES modules for the reader. A modern browser with JavaScript enabled is required.

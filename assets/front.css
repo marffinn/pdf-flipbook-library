@@ -12,7 +12,7 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    max-width: 760px;
+    /* max-width:760px; */
     min-height: 280px;
     margin: 28px auto;
     padding: 0;
@@ -20,9 +20,9 @@
     border-radius: 18px;
     background: var(--pfl-card);
     color: var(--pfl-text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    transition: transform .24s ease, border-color .24s ease;
-    box-shadow: 0 12px 34px rgba(26, 29, 35, .08)
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    transition: transform .24s ease,border-color .24s ease;
+    box-shadow: 0 12px 34px rgba(26,29,35,.08)
 }
 
 .pfl-public-card:hover {
@@ -35,15 +35,15 @@
 }
 
 .pfl-shadow-soft {
-    box-shadow: 0 5px 18px rgba(26, 29, 35, .055)
+    box-shadow: 0 5px 18px rgba(26,29,35,.055)
 }
 
 .pfl-shadow-medium {
-    box-shadow: 0 12px 34px rgba(26, 29, 35, .08)
+    box-shadow: 0 12px 34px rgba(26,29,35,.08)
 }
 
 .pfl-shadow-bold {
-    box-shadow: 0 20px 48px rgba(26, 29, 35, .16)
+    box-shadow: 0 20px 48px rgba(26,29,35,.16)
 }
 
 .pfl-public-art {
@@ -54,13 +54,7 @@
     background: var(--pfl-soft)
 }
 
-.pfl-public-art:after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 52%, rgba(26, 29, 35, .28));
-    pointer-events: none
-}
+
 
 .pfl-public-art img {
     position: absolute;
@@ -71,14 +65,6 @@
     transition: transform .5s ease
 }
 
-.pfl-public-card:hover .pfl-public-art img {
-    transform: scale(1.035)
-}
-
-.pfl-cover-book .pfl-public-art {
-    padding: 12px 14px 12px 18px;
-    background: var(--pfl-soft)
-}
 
 .pfl-cover-book .pfl-public-art img {
     position: relative;
@@ -87,7 +73,7 @@
     height: 100%;
     object-fit: cover;
     border-radius: 3px 8px 8px 3px;
-    box-shadow: 5px 5px 0 rgba(26, 29, 35, .08), 10px 10px 22px rgba(26, 29, 35, .12)
+    box-shadow: 5px 5px 0 rgba(26,29,35,.08),10px 10px 22px rgba(26,29,35,.12);
 }
 
 .pfl-cover-book .pfl-public-art:before {
@@ -96,11 +82,11 @@
     z-index: 1;
     top: 12px;
     bottom: 12px;
-    left: 18px;
-    width: 8px;
-    border-radius: 3px 0 0 3px;
-    background: linear-gradient(90deg, rgba(0, 0, 0, .2), rgba(255, 255, 255, .25));
-    pointer-events: none
+    /* left:18px; */
+    /* width:8px; */
+    /* border-radius:3px 0 0 3px; */
+    /* background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,255,255,.25)); */
+    /* pointer-events:none; */
 }
 
 .pfl-cover-flat .pfl-public-art {
@@ -113,7 +99,7 @@
 }
 
 .pfl-cover-minimal .pfl-public-art:after {
-    background: linear-gradient(180deg, transparent 50%, rgba(26, 29, 35, .12))
+    background: linear-gradient(180deg,transparent 50%,rgba(26,29,35,.12))
 }
 
 .pfl-public-placeholder {
@@ -128,7 +114,7 @@
 }
 
 .pfl-public-placeholder span {
-    font-family: Georgia, serif;
+    font-family: Georgia,serif;
     font-size: 60px;
     font-weight: 700;
     letter-spacing: -4px
@@ -150,8 +136,8 @@
     border-radius: 5px;
     background: #ffffffdf;
     color: var(--pfl-text);
-    font-size: 8px;
-    font-weight: 800;
+    font-size: .6em;
+    font-weight: 600;
     letter-spacing: 1px
 }
 
@@ -172,18 +158,18 @@
 }
 
 .pfl-public-info h3 {
-    margin: 11px 0 8px !important;
-    padding: 0 !important;
-    color: var(--pfl-text) !important;
-    font-family: inherit !important;
-    font-size: 25px !important;
-    font-weight: 750 !important;
-    line-height: 1.22 !important;
-    letter-spacing: -.65px !important
+    margin: 11px 0 8px!important;
+    padding: 0!important;
+    color: var(--pfl-text)!important;
+    font-family: inherit!important;
+    font-size: 25px!important;
+    font-weight: 750!important;
+    line-height: 1.22!important;
+    letter-spacing: -.65px!important
 }
 
 .pfl-public-description {
-    margin: 0 !important;
+    margin: 0!important;
     color: var(--pfl-muted);
     font-size: 12px;
     line-height: 1.7
@@ -212,8 +198,7 @@
     width: 100%
 }
 
-.pfl-view-button,
-.pfl-download-button {
+.pfl-view-button,.pfl-download-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -221,19 +206,19 @@
     min-height: 42px;
     padding: 0 15px;
     border-radius: 8px;
-    text-decoration: none !important;
+    text-decoration: none!important;
     font-family: inherit;
     font-size: 11px;
     font-weight: 750;
     cursor: pointer;
-    transition: transform .18s, background .18s, border-color .18s;
+    transition: transform .18s,background .18s,border-color .18s;
     box-sizing: border-box
 }
 
 .pfl-view-button {
     border: 1px solid var(--pfl-red);
     background: var(--pfl-red);
-    color: #fff !important
+    color: #fff!important
 }
 
 .pfl-view-button b {
@@ -245,20 +230,20 @@
     transform: translateY(-1px);
     border-color: var(--pfl-red-hover);
     background: var(--pfl-red-hover);
-    color: #fff !important
+    color: #fff!important
 }
 
 .pfl-download-button {
     gap: 8px;
     border: 1px solid var(--pfl-border);
     background: var(--pfl-card);
-    color: var(--pfl-text) !important
+    color: var(--pfl-text)!important
 }
 
 .pfl-download-button:hover {
     background: var(--pfl-soft);
     border-color: #cfd5dc;
-    color: var(--pfl-text) !important
+    color: var(--pfl-text)!important
 }
 
 .pfl-download-icon {
@@ -277,17 +262,17 @@
     align-items: center;
     justify-content: center;
     padding: 18px;
-    background: rgba(10, 14, 20, .88);
+    background: rgba(10,14,20,.88);
     backdrop-filter: blur(8px);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif
 }
 
 .pfl-reader-shell {
     display: flex;
     flex-direction: column;
-    width: min(1200px, 100%);
-    height: min(850px, 94vh);
-    min-height: 420px;
+    width: min(1200px, calc(var(--pfl-reader-viewport-size, 94) * 1vw));
+    height: min(850px, calc(var(--pfl-reader-viewport-size, 94) * 1vh));
+    min-height: min(420px, calc(var(--pfl-reader-viewport-size, 94) * 1vh));
     overflow: hidden;
     border: 1px solid #ffffff24;
     border-radius: 14px;
@@ -302,14 +287,12 @@
     border-color: #e5e8ec
 }
 
-.pfl-reader-theme-light .pfl-reader-header,
-.pfl-reader-theme-light .pfl-reader-controls {
+.pfl-reader-theme-light .pfl-reader-header,.pfl-reader-theme-light .pfl-reader-controls {
     background: #fff;
     border-color: #e5e8ec
 }
 
-.pfl-reader-theme-light .pfl-reader-brand strong,
-.pfl-reader-theme-light .pfl-page-status {
+.pfl-reader-theme-light .pfl-reader-brand strong,.pfl-reader-theme-light .pfl-page-status {
     color: #1a1d23
 }
 
@@ -317,25 +300,22 @@
     color: #5c6570
 }
 
-.pfl-reader-theme-light .pfl-reader-download,
-.pfl-reader-theme-light .pfl-reader-close,
-.pfl-reader-theme-light .pfl-nav-button {
+.pfl-reader-theme-light .pfl-reader-download,.pfl-reader-theme-light .pfl-reader-close,.pfl-reader-theme-light .pfl-nav-button {
     border-color: #e5e8ec;
-    color: #1a1d23 !important;
+    color: #1a1d23!important;
     background: #fff
 }
 
 .pfl-reader-theme-light .pfl-reader-stage {
-    background: radial-gradient(ellipse at center, #e8ebef, #f7f9fb)
+    background: radial-gradient(ellipse at center,#e8ebef,#f7f9fb)
 }
 
-.pfl-reader-theme-brand .pfl-reader-header,
-.pfl-reader-theme-brand .pfl-reader-controls {
+.pfl-reader-theme-brand .pfl-reader-header,.pfl-reader-theme-brand .pfl-reader-controls {
     background: #a91c29
 }
 
 .pfl-reader-theme-brand .pfl-reader-stage {
-    background: radial-gradient(ellipse at center, #6d202b, #27141a)
+    background: radial-gradient(ellipse at center,#6d202b,#27141a)
 }
 
 .pfl-reader-header {
@@ -378,7 +358,7 @@
 
 .pfl-reader-brand strong {
     overflow: hidden;
-    max-width: min(60vw, 650px);
+    max-width: min(60vw,650px);
     color: #f5f7fc;
     font-size: 13px;
     font-weight: 650;
@@ -402,8 +382,8 @@
     padding: 9px 12px;
     border: 1px solid #ffffff24;
     border-radius: 8px;
-    color: #e3eaf7 !important;
-    text-decoration: none !important;
+    color: #e3eaf7!important;
+    text-decoration: none!important;
     font-size: 11px
 }
 
@@ -427,7 +407,7 @@
     justify-content: center;
     min-height: 0;
     overflow: hidden;
-    background: radial-gradient(ellipse at center, #27354c 0%, #172235 55%, #101827 100%)
+    background: radial-gradient(ellipse at center,#27354c 0%,#172235 55%,#101827 100%)
 }
 
 .pfl-flipbook {
@@ -440,7 +420,7 @@
 
 .pfl-flipbook .page {
     overflow: hidden;
-    background: #fff !important
+    background: #fff!important
 }
 
 .pfl-flipbook canvas {
@@ -450,9 +430,8 @@
     object-fit: contain
 }
 
-.pfl-reader-modal [hidden],
-.pfl-reader-modal .is-hidden {
-    display: none !important
+.pfl-reader-modal [hidden],.pfl-reader-modal .is-hidden {
+    display: none!important
 }
 
 .pfl-reader-loading {
@@ -536,9 +515,9 @@ body.pfl-modal-open {
     overflow: hidden
 }
 
-@media(max-width:640px) {
+@media(max-width: 640px) {
     .pfl-public-card {
-        flex-direction: column;
+        flex-direction:column;
         max-width: 440px
     }
 
@@ -561,7 +540,7 @@ body.pfl-modal-open {
     }
 
     .pfl-public-info h3 {
-        font-size: 22px !important
+        font-size: 22px!important
     }
 
     .pfl-reader-modal {
@@ -569,9 +548,8 @@ body.pfl-modal-open {
     }
 
     .pfl-reader-shell {
-        width: 100%;
-        height: 100%;
-        height: 100dvh;
+        width: min(100%, calc(var(--pfl-reader-viewport-size, 94) * 1vw));
+        height: min(100dvh, calc(var(--pfl-reader-viewport-size, 94) * 1vh));
         min-height: 0;
         border: 0;
         border-radius: 0
@@ -621,12 +599,12 @@ body.pfl-modal-open {
 
 /* Live loading manager: download bytes first, then actual rendered-page count. */
 .pfl-reader-loading {
-    width: min(430px, calc(100% - 40px));
+    width: min(430px,calc(100% - 40px));
     padding: 25px 26px;
     border: 1px solid #ffffff1c;
     border-radius: 14px;
-    background: rgba(13, 21, 34, .82);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, .22);
+    background: rgba(13,21,34,.82);
+    box-shadow: 0 18px 50px rgba(0,0,0,.22);
     gap: 16px;
     color: #dce5f3
 }
@@ -643,9 +621,9 @@ body.pfl-modal-open {
     place-items: center;
     flex: 0 0 42px;
     height: 42px;
-    border: 1px solid rgba(227, 38, 54, .45);
+    border: 1px solid rgba(227,38,54,.45);
     border-radius: 10px;
-    background: rgba(227, 38, 54, .13);
+    background: rgba(227,38,54,.13);
     color: #ff6672;
     font-size: 11px;
     font-weight: 850;
@@ -693,13 +671,13 @@ body.pfl-modal-open {
     width: 0;
     height: 100%;
     border-radius: 99px;
-    background: linear-gradient(90deg, #c91f2d, #ff5967);
-    box-shadow: 0 0 14px rgba(227, 38, 54, .38);
+    background: linear-gradient(90deg,#c91f2d,#ff5967);
+    box-shadow: 0 0 14px rgba(227,38,54,.38);
     transition: width .18s ease
 }
 
 .pfl-reader-loading.is-indeterminate .pfl-progress-fill {
-    width: 34% !important;
+    width: 34%!important;
     animation: pfl-progress-pulse 1.35s ease-in-out infinite alternate
 }
 
@@ -719,17 +697,16 @@ body.pfl-modal-open {
 
 .pfl-reader-theme-light .pfl-reader-loading {
     border-color: #e1e5eb;
-    background: rgba(255, 255, 255, .94);
+    background: rgba(255,255,255,.94);
     color: #283447;
-    box-shadow: 0 18px 50px rgba(26, 29, 35, .12)
+    box-shadow: 0 18px 50px rgba(26,29,35,.12)
 }
 
 .pfl-reader-theme-light .pfl-loading-title {
     color: #1a1d23
 }
 
-.pfl-reader-theme-light .pfl-loading-detail,
-.pfl-reader-theme-light .pfl-loading-footer {
+.pfl-reader-theme-light .pfl-loading-detail,.pfl-reader-theme-light .pfl-loading-footer {
     color: #687486
 }
 
@@ -751,9 +728,106 @@ body.pfl-modal-open {
     }
 }
 
-@media(max-width:640px) {
+@media(max-width: 640px) {
     .pfl-reader-loading {
-        width: calc(100% - 36px);
+        width:calc(100% - 36px);
         padding: 21px 18px
     }
+}
+
+/* Collection layout: individual [pdf_flipbook] cards can be grouped with
+   [pdf_flipbook_library] to create a responsive grid (3 / 2 / 1 columns). */
+.pfl-public-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    align-items: stretch;
+    gap: 24px;
+    width: 100%;
+    margin: 28px 0
+}
+
+.pfl-public-grid>.pfl-public-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    margin: 0
+}
+
+.pfl-public-grid>.pfl-public-card .pfl-public-art {
+    flex: 0 0 240px;
+    min-height: 220px;
+    max-height: 260px;
+    width: 100%
+}
+
+.pfl-public-grid>.pfl-public-card .pfl-public-info {
+    flex: 1;
+    padding: 22px 24px;
+    justify-content: flex-start
+}
+
+.pfl-public-grid>.pfl-public-card .pfl-public-info h3 {
+    font-size: 21px!important
+}
+
+.pfl-public-grid>.pfl-public-card .pfl-public-actions {
+    margin-top: auto;
+    padding-top: 18px
+}
+
+@media(max-width: 1024px) {
+    .pfl-public-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap: 20px
+    }
+}
+
+@media(max-width: 640px) {
+    .pfl-public-grid {
+        grid-template-columns:minmax(0,1fr);
+        gap: 18px
+    }
+
+    .pfl-public-grid>.pfl-public-card .pfl-public-art {
+        flex-basis: 230px;
+        min-height: 210px;
+        max-height: 250px
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .pfl-public-grid>.pfl-public-card,.pfl-public-grid>.pfl-public-card .pfl-public-art img {
+        transition: none!important
+    }
+}
+
+/* Lazy-rendered PDF.js page surface. Only pages in the current reading window
+   receive a canvas; empty page shells remain lightweight for the flip engine. */
+.pfl-flipbook .pfl-pdf-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #fff!important
+}
+
+.pfl-flipbook .pfl-pdf-page-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #fff
+}
+
+.pfl-flipbook .pfl-pdf-page-content canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain
 }
