@@ -2,15 +2,15 @@
 /**
  * Plugin Name: PDF Flipbook Library
  * Description: A beautiful PDF library with per-document shortcodes, download buttons, and an interactive page-flip reader.
- * Version: 1.3.0
- * Author: OpenAI
+ * Version: 1.3.1
+ * Author: Tomasz "Uttanka" Drozdowski
  * License: GPL-2.0-or-later
  * Text Domain: pdf-flipbook-library
  */
 if (!defined('ABSPATH')) exit;
 
 final class PFL_PDF_Flipbook_Library {
-    const VERSION = '1.3.0';
+    const VERSION = '1.3.1';
     private $front_reader_assets_enqueued = false;
     public function __construct() {
         add_action('admin_menu', [$this, 'admin_menu']);
